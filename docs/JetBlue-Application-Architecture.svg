@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="800" viewBox="0 0 1700 800" role="img" aria-labelledby="title description">
+  <title id="title">JetBlue application block architecture</title>
+  <desc id="description">Browser UI authenticates with Auth0 and calls the Spring Boot API. The API routes Airport and Country requests through services and repositories to MySQL. Prometheus scrapes API metrics.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #172033; }
+      .title { font-size: 28px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #475569; }
+      .group-title { font-size: 19px; font-weight: 700; }
+      .block-title { font-size: 16px; font-weight: 700; }
+      .block-sub { font-size: 13px; fill: #475569; }
+      .edge-label { font-size: 12px; font-weight: 600; fill: #334155; }
+      .edge { fill: none; stroke: #334155; stroke-width: 2.2; marker-end: url(#arrow); }
+      .auth-edge { fill: none; stroke: #2563eb; stroke-width: 2.2; marker-end: url(#arrowBlue); }
+      .dashed { stroke-dasharray: 7 6; }
+    </style>
+  </defs>
+
+  <rect width="1700" height="800" fill="#ffffff"/>
+  <text x="40" y="48" class="title">JetBlue Reference Data Application</text>
+  <text x="40" y="76" class="subtitle">Browser UI → Auth0 identity → Spring Boot API → MySQL reference data</text>
+
+  <rect x="35" y="120" width="440" height="635" rx="18" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+  <text x="58" y="154" class="group-title">Frontend · user browser</text>
+
+  <rect x="85" y="185" width="340" height="66" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="255" y="213" text-anchor="middle" class="block-title">Next.js App Router</text>
+  <text x="255" y="234" text-anchor="middle" class="block-sub">Airports and Countries pages</text>
+
+  <rect x="85" y="290" width="340" height="66" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="255" y="318" text-anchor="middle" class="block-title">ReferenceDataManager</text>
+  <text x="255" y="339" text-anchor="middle" class="block-sub">Search · grid · forms · loading and errors</text>
+
+  <rect x="85" y="405" width="155" height="74" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="162" y="433" text-anchor="middle" class="block-title">Auth0 React SDK</text>
+  <text x="162" y="454" text-anchor="middle" class="block-sub">Sign-in and token</text>
+
+  <rect x="270" y="405" width="155" height="74" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="347" y="433" text-anchor="middle" class="block-title">referenceApi</text>
+  <text x="347" y="454" text-anchor="middle" class="block-sub">HTTP adapter</text>
+
+  <text x="255" y="535" text-anchor="middle" class="block-sub">The browser calls the API directly</text>
+  <text x="255" y="557" text-anchor="middle" class="block-sub">and sends its access token as a bearer token.</text>
+
+  <path d="M255 251 L255 286" class="edge"/>
+  <path d="M255 356 L255 380 L347 380 L347 401" class="edge"/>
+  <path d="M240 442 L266 442" class="auth-edge dashed"/>
+  <text x="252" y="428" text-anchor="middle" class="edge-label">token</text>
+
+  <rect x="540" y="135" width="270" height="128" rx="16" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="675" y="177" text-anchor="middle" class="group-title">Auth0 tenant</text>
+  <text x="675" y="204" text-anchor="middle" class="block-sub">User authentication</text>
+  <text x="675" y="225" text-anchor="middle" class="block-sub">API access-token issuance</text>
+
+  <rect x="520" y="305" width="875" height="450" rx="18" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="545" y="340" class="group-title">Backend · Airport Reference API (Spring Boot)</text>
+
+  <rect x="565" y="370" width="170" height="72" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="650" y="398" text-anchor="middle" class="block-title">CORS</text>
+  <text x="650" y="420" text-anchor="middle" class="block-sub">Origin and preflight</text>
+
+  <rect x="770" y="370" width="190" height="72" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="865" y="398" text-anchor="middle" class="block-title">Spring Security</text>
+  <text x="865" y="420" text-anchor="middle" class="block-sub">Validate JWT and permission</text>
+
+  <rect x="995" y="370" width="170" height="72" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="1080" y="398" text-anchor="middle" class="block-title">REST controller</text>
+  <text x="1080" y="420" text-anchor="middle" class="block-sub">ReferenceDataController</text>
+
+  <rect x="1200" y="370" width="165" height="72" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="1282" y="398" text-anchor="middle" class="block-title">Resource registry</text>
+  <text x="1282" y="420" text-anchor="middle" class="block-sub">Allowlisted handlers</text>
+
+  <rect x="565" y="500" width="245" height="78" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="687" y="530" text-anchor="middle" class="block-title">Airport handler + service</text>
+  <text x="687" y="553" text-anchor="middle" class="block-sub">Validation and business rules</text>
+
+  <rect x="565" y="605" width="245" height="78" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="687" y="635" text-anchor="middle" class="block-title">Country handler + service</text>
+  <text x="687" y="658" text-anchor="middle" class="block-sub">Validation and business rules</text>
+
+  <rect x="870" y="500" width="205" height="78" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="972" y="530" text-anchor="middle" class="block-title">AirportRepository</text>
+  <text x="972" y="553" text-anchor="middle" class="block-sub">Spring Data JPA</text>
+
+  <rect x="870" y="605" width="205" height="78" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="972" y="635" text-anchor="middle" class="block-title">CountryRepository</text>
+  <text x="972" y="658" text-anchor="middle" class="block-sub">Spring Data JPA</text>
+
+  <rect x="1110" y="545" width="255" height="82" rx="10" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="1237" y="576" text-anchor="middle" class="block-title">Actuator metrics</text>
+  <text x="1237" y="599" text-anchor="middle" class="block-sub">/actuator/prometheus</text>
+
+  <rect x="1455" y="385" width="210" height="125" rx="14" fill="#fefce8" stroke="#eab308" stroke-width="2"/>
+  <text x="1560" y="430" text-anchor="middle" class="group-title">MySQL</text>
+  <text x="1560" y="457" text-anchor="middle" class="block-sub">Reference database</text>
+
+  <rect x="1455" y="585" width="210" height="92" rx="14" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="2"/>
+  <text x="1560" y="623" text-anchor="middle" class="block-title">Prometheus</text>
+  <text x="1560" y="647" text-anchor="middle" class="block-sub">Metrics scraper</text>
+
+  <path d="M735 406 L766 406" class="edge"/>
+  <path d="M960 406 L991 406" class="edge"/>
+  <path d="M1165 406 L1196 406" class="edge"/>
+  <path d="M1282 442 L1282 470 L687 470 L687 496" class="edge"/>
+  <path d="M1282 470 L687 470 L687 601" class="edge"/>
+  <path d="M810 539 L866 539" class="edge"/>
+  <path d="M810 644 L866 644" class="edge"/>
+  <path d="M1075 539 L1150 539 L1150 470 L1451 470" class="edge"/>
+  <path d="M1075 644 L1150 644 L1150 470" class="edge"/>
+  <path d="M1455 630 L1370 590" class="edge"/>
+
+  <path d="M425 442 L560 406" class="auth-edge"/>
+  <text x="485" y="407" text-anchor="middle" class="edge-label">Bearer JWT API call</text>
+  <path d="M162 401 L162 275 L540 220" class="auth-edge"/>
+  <text x="350" y="285" text-anchor="middle" class="edge-label">OIDC sign-in and token</text>
+  <path d="M865 366 L790 270" class="auth-edge dashed"/>
+  <text x="870" y="300" class="edge-label">Issuer metadata / JWK</text>
+</svg>
