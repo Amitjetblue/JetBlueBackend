@@ -32,6 +32,16 @@ class ReferenceResourceRegistryTest {
                 .hasMessage("Duplicate reference resource name: countries");
     }
 
+    @Test
+    void rejectsInvalidResourceNamesAtConstruction() {
+        assertThatThrownBy(() -> new ReferenceResourceRegistry(List.of(resource("Countries"))))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Invalid reference resource name: Countries");
+        assertThatThrownBy(() -> new ReferenceResourceRegistry(List.of(resource(null))))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Invalid reference resource name: null");
+    }
+
     private ReferenceDataResource resource(String name) {
         ReferenceDataResource resource = mock(ReferenceDataResource.class);
         when(resource.resourceName()).thenReturn(name);

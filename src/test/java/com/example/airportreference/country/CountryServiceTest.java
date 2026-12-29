@@ -32,6 +32,17 @@ class CountryServiceTest {
     }
 
     @Test
+    void returnsCountryResponseForExistingId() {
+        when(repository.findById(8L))
+                .thenReturn(Optional.of(Country.create("US", "United States")));
+
+        CountryResponse response = countryService.get(8L);
+
+        assertThat(response.countryCode()).isEqualTo("US");
+        assertThat(response.countryName()).isEqualTo("United States");
+    }
+
+    @Test
     void createsCountryWithNormalizedCodeAndTrimmedName() {
         when(repository.saveAndFlush(any(Country.class))).thenAnswer(invocation -> {
             Country country = invocation.getArgument(0);
@@ -52,6 +63,16 @@ class CountryServiceTest {
         assertThatThrownBy(() -> countryService.create(new CountryRequest("us", "United States")))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Country code already exists: US");
+    }
+
+    @Test
+    void translatesPersistenceConflictWhenCreatingCountry() {
+        when(repository.saveAndFlush(any(Country.class)))
+                .thenThrow(new DataIntegrityViolationException("unique constraint"));
+
+        assertThatThrownBy(() -> countryService.create(new CountryRequest("US", "United States")))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("Country code already exists or the record conflicts with reference data.");
     }
 
     @Test
@@ -77,6 +98,16 @@ class CountryServiceTest {
     }
 
     @Test
+    void rejectsUpdateWhenCountryCodeBelongsToAnotherRecord() {
+        when(repository.findById(4L)).thenReturn(Optional.of(Country.create("US", "United States")));
+        when(repository.existsByCountryCodeAndIdNot("CA", 4L)).thenReturn(true);
+
+        assertThatThrownBy(() -> countryService.update(4L, new CountryRequest("ca", "Canada")))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("Country code already exists: CA");
+    }
+
+    @Test
     void returnsConflictWhenCountryIsStillReferenced() {
         Country existing = Country.create("US", "United States");
         when(repository.findById(1L)).thenReturn(Optional.of(existing));
@@ -86,5 +117,16 @@ class CountryServiceTest {
         assertThatThrownBy(() -> countryService.delete(1L))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Country is referenced by other records and cannot be deleted.");
+    }
+
+    @Test
+    void deletesCountryWhenItIsNotReferenced() {
+        Country country = Country.create("US", "United States");
+        when(repository.findById(1L)).thenReturn(Optional.of(country));
+
+        countryService.delete(1L);
+
+        verify(repository).delete(country);
+        verify(repository).flush();
     }
 }

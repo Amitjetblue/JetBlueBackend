@@ -5,6 +5,7 @@ import com.example.airportreference.common.HealthController;
 import com.example.airportreference.common.InvalidReferenceException;
 import com.example.airportreference.common.ValidatedRequestMapper;
 import com.example.airportreference.common.reference.ReferenceDataController;
+import com.example.airportreference.common.reference.ReferenceDataResource;
 import com.example.airportreference.common.reference.ReferenceResourceRegistry;
 import com.example.airportreference.common.ResourceNotFoundException;
 import com.example.airportreference.common.ConflictException;
@@ -24,6 +25,7 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -108,6 +110,34 @@ class ReferenceDataControllerTest {
         mockMvc.perform(get("/api/v1/airports").param("unknownColumn", "value"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.unknownColumn").exists());
+    }
+
+    @Test
+    void rejectsRepeatedFilterValues() throws Exception {
+        mockMvc.perform(get("/api/v1/airports").param("countryCode", "US", "CA"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.countryCode")
+                        .value("Query parameter must be specified once."));
+    }
+
+    @Test
+    void rejectsWritesToReadOnlyResources() throws Exception {
+        ReferenceDataResource readOnlyResource = mock(ReferenceDataResource.class);
+        when(readOnlyResource.resourceName()).thenReturn("countries");
+        when(readOnlyResource.writable()).thenReturn(false);
+        MockMvc readOnlyMockMvc = MockMvcBuilders.standaloneSetup(
+                        new ReferenceDataController(new ReferenceResourceRegistry(List.of(readOnlyResource)))
+                )
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+
+        readOnlyMockMvc.perform(post("/api/v1/countries")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.message").value("Reference resource is read-only: countries"));
+
+        verify(readOnlyResource, never()).create(any());
     }
 
     @Test
